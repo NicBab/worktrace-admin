@@ -77,7 +77,7 @@ export type PlatformSession = {
     email: string;
     firstName: string;
     lastName: string;
-    emailVerifiedAt: string | null;
+    isActive: boolean;
   };
 
   platformAdmin: {

@@ -2,9 +2,7 @@ import {
   AdminShell,
 } from "@/components/layout/AdminShell";
 
-import {
-  UserDirectory,
-} from "@/features/users/components/UserDirectory";
+import { LiveDirectory } from "@/features/live/LiveDirectory";
 
 //************************************************************** */
 
@@ -15,7 +13,7 @@ export default function AdminUsersPage() {
       title="Users"
       description="Review user accounts, email verification, and organization memberships across Worktrace."
     >
-      <UserDirectory />
+      <LiveDirectory kind="users" />
     </AdminShell>
   );
 }

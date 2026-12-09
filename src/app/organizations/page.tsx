@@ -2,9 +2,7 @@ import {
   AdminShell,
 } from "@/components/layout/AdminShell";
 
-import {
-  OrganizationDirectory,
-} from "@/features/organizations/components/OrganizationDirectory";
+import { LiveDirectory } from "@/features/live/LiveDirectory";
 
 //************************************************************** */
 
@@ -15,7 +13,7 @@ export default function AdminOrganizationsPage() {
       title="Organizations"
       description="Review organizations, membership counts, and account status across Worktrace."
     >
-      <OrganizationDirectory />
+      <LiveDirectory kind="organizations" />
     </AdminShell>
   );
 }

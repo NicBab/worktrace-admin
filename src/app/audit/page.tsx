@@ -2,9 +2,7 @@ import {
   AdminShell,
 } from "@/components/layout/AdminShell";
 
-import {
-  PlatformAuditViewer,
-} from "@/features/audit/components/PlatformAuditViewer";
+import { LiveDirectory } from "@/features/live/LiveDirectory";
 
 //************************************************************** */
 
@@ -15,7 +13,7 @@ export default function AdminAuditPage() {
       title="Audit Logs"
       description="Review recorded activity across organizations and unassigned audit events."
     >
-      <PlatformAuditViewer />
+      <LiveDirectory kind="audit-logs" />
     </AdminShell>
   );
 }

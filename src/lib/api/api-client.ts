@@ -1,6 +1,6 @@
 "use client";
 
-import { previewData } from "./preview";
+
 
 import { adminEnv } from "@/config/env";
 
@@ -72,7 +72,7 @@ async function parseResponse(
 
 async function performRefresh(): Promise<void> {
   const response = await fetch(
-    `${adminEnv.apiUrl}/platform/auth/refresh`,
+    `${adminEnv.apiUrl}/platform-admin/auth/refresh`,
     {
       method: "POST",
       credentials: "include",
@@ -104,7 +104,7 @@ async function refreshSession(): Promise<void> {
           // Another admin tab may have refreshed while this tab
           // waited for the lock. Check before rotating again.
           const probe = await fetch(
-            `${adminEnv.apiUrl}/platform/me`,
+            `${adminEnv.apiUrl}/platform-admin/auth/me`,
             {
               method: "GET",
               credentials: "include",
@@ -187,9 +187,7 @@ async function requestWithRefresh(
   path: string,
   options: ApiRequestOptions,
 ): Promise<unknown> {
-  if (process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_ADMIN_PREVIEW === "true") {
-    return { success: true, data: previewData(path, options.method ?? "GET") };
-  }
+
   const generationAtStart = refreshGeneration;
   const method = (options.method ?? "GET").toUpperCase();
 
@@ -200,7 +198,7 @@ async function requestWithRefresh(
   const canRefresh =
     options.refreshOnUnauthorized !== false &&
     method === "GET" &&
-    path.startsWith("/platform/");
+    path.startsWith("/platform-admin/");
 
   if (response.status !== 401 || !canRefresh) {
     return parseResponse(response);
