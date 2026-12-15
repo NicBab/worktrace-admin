@@ -1,0 +1,3 @@
+import { apiRequest } from "@/lib/api/api-client";
+export interface SecurityOverview { email:string; hasPassword:boolean; authenticatorEnabled:boolean; providers:string[]; recoveryCodesRemaining:number; currentSessionId:string; devices:{id:string;scope:string;createdAt:string;expiresAt:string}[]; sessions:{id:string;scope:string;deviceName:string|null;lastUsedAt:string;expiresAt:string}[] }
+export function securityRequest<T>(path="",body?:unknown):Promise<T>{return apiRequest<T>("/platform-admin/auth/security"+path,{method:body===undefined?"GET":"POST",...(body===undefined?{}:{body}),refreshOnUnauthorized:false});}

@@ -34,9 +34,11 @@ export type AdminSection =
   | "organizations"
   | "users"
   | "billing"
-  | "audit";
+  | "audit"
+  | "security";
 
 const navigation = [
+  { id: "security", label: "Account Security", href: "/account/security", icon: ShieldCheck },
   {
     id: "overview",
     label: "Overview",

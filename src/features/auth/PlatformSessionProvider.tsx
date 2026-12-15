@@ -17,12 +17,10 @@ import {
 
 import {
   getPlatformSession,
-  loginPlatformAdmin,
   logoutPlatformAdmin,
 } from "./auth.api";
 
 import type {
-  LoginInput,
   PlatformSession,
 } from "./auth.types";
 
@@ -42,7 +40,6 @@ type SessionState = {
 };
 
 type PlatformSessionContextValue = SessionState & {
-  signIn: (input: LoginInput) => Promise<void>;
   signOut: () => Promise<void>;
   reloadSession: () => Promise<void>;
 };
@@ -195,38 +192,6 @@ export function PlatformSessionProvider({
 
   //************************************************************** */
 
-  const signIn = useCallback(async (input: LoginInput) => {
-    const version = ++operationVersion.current;
-
-    setState({
-      status: "loading",
-      session: null,
-      message: null,
-    });
-
-    try {
-      const session = await loginPlatformAdmin(input);
-
-      if (operationVersion.current !== version) {
-        return;
-      }
-
-      setState({
-        status: "authenticated",
-        session,
-        message: null,
-      });
-    } catch (error) {
-      if (operationVersion.current === version) {
-        setState(failureState(error));
-      }
-
-      throw error;
-    }
-  }, []);
-
-  //************************************************************** */
-
   const signOut = useCallback(async () => {
     const version = ++operationVersion.current;
 
@@ -270,7 +235,6 @@ export function PlatformSessionProvider({
     <PlatformSessionContext.Provider
       value={{
         ...state,
-        signIn,
         signOut,
         reloadSession,
       }}

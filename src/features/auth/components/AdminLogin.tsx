@@ -13,9 +13,9 @@ import {
   getApiErrorMessage,
 } from "@/lib/api/api-error";
 
-import {
-  usePlatformSession,
-} from "../PlatformSessionProvider";
+import { mfaLogin } from "../mfa.api";
+import type { MfaPurpose } from "../mfa.types";
+import { MfaForm } from "./MfaForm";
 
 //************************************************************** */
 
@@ -25,7 +25,7 @@ const inputClasses =
 //************************************************************** */
 
 export function AdminLogin() {
-  const { signIn } = usePlatformSession();
+  const [purpose, setPurpose] = useState<MfaPurpose>();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,11 +48,13 @@ export function AdminLogin() {
     setIsSubmitting(true);
 
     try {
-      await signIn({
+      const challenge = await mfaLogin({
         email,
         password,
       });
 
+      if ("mfaRequired" in challenge) setPurpose(challenge.purpose);
+      else window.location.reload();
       setPassword("");
     } catch (caughtError) {
       setError(
@@ -97,7 +99,7 @@ export function AdminLogin() {
             administrator grant is required.
           </p>
 
-          <form
+          {purpose ? <div className="mt-6"><MfaForm purpose={purpose} /></div> : <form
             onSubmit={(event) => void handleSubmit(event)}
             className="mt-6 space-y-5"
           >
@@ -181,7 +183,7 @@ export function AdminLogin() {
 
               {isSubmitting ? "Signing in…" : "Sign In"}
             </button>
-          </form>
+          </form>}
         </section>
 
         <p className="mt-6 text-center text-xs leading-5 text-zinc-500">
