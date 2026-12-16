@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import Link from "next/link";
 
@@ -8,11 +8,14 @@ import {
   Building2,
   CreditCard,
   LayoutDashboard,
-  Loader2,
   LogOut,
+  ChevronDown,
+
   Menu,
   ScrollText,
   ShieldCheck,
+  Settings,
+
   Users,
   X,
 } from "lucide-react";
@@ -38,7 +41,6 @@ export type AdminSection =
   | "security";
 
 const navigation = [
-  { id: "security", label: "Account Security", href: "/account/security", icon: ShieldCheck },
   {
     id: "overview",
     label: "Overview",
@@ -88,6 +90,27 @@ export function AdminShell({
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    const outside = (event: PointerEvent) => {
+      if (!userMenuRef.current?.contains(event.target as Node)) setUserMenuOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setUserMenuOpen(false);
+        userMenuRef.current?.querySelector("button")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [userMenuOpen]);
+
 
   async function handleSignOut(): Promise<void> {
     if (isSigningOut) {
@@ -203,36 +226,6 @@ export function AdminShell({
           })}
         </nav>
 
-        <div className="border-t border-white/10 p-4">
-          <p className="truncate text-sm font-semibold">
-            {displayName}
-          </p>
-
-          <p className="mt-1 truncate text-xs text-zinc-500">
-            {session?.user.email}
-          </p>
-
-          <span className="mt-3 inline-block rounded-md bg-white/5 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
-            {session?.platformAdmin.role === "SUPER_ADMIN"
-              ? "Super Administrator"
-              : "Platform Administrator"}
-          </span>
-
-          <button
-            type="button"
-            disabled={isSigningOut}
-            onClick={() => void handleSignOut()}
-            className="mt-4 flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-white/10 text-xs font-semibold text-zinc-400 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
-          >
-            {isSigningOut ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <LogOut className="h-4 w-4" />
-            )}
-
-            {isSigningOut ? "Signing out…" : "Sign Out"}
-          </button>
-        </div>
       </aside>
 
       <div className="lg:pl-64">
@@ -256,6 +249,18 @@ export function AdminShell({
             <p className="mt-1 text-sm text-zinc-500">
               {description}
             </p>
+          </div>
+          <div ref={userMenuRef} className="relative shrink-0 ml-auto">
+            <button type="button" aria-label="User menu" aria-expanded={userMenuOpen} onClick={() => setUserMenuOpen(v => !v)} className="flex items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-zinc-100">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-xs uppercase">{session?.user.firstName?.[0]}{session?.user.lastName?.[0]}</span>
+              <span className="hidden sm:block"><span className="block max-w-36 truncate text-sm font-medium">{displayName}</span><span className="block text-xs capitalize text-zinc-500">{session?.platformAdmin.role === "SUPER_ADMIN" ? "Super Administrator" : "Platform Administrator"}</span></span>
+              <ChevronDown className="size-4 text-zinc-500" />
+            </button>
+            {userMenuOpen && <div className="absolute right-0 top-full z-50 mt-2 w-64 max-w-[85vw] rounded-xl border border-zinc-200 bg-white text-zinc-900 shadow-xl">
+              <div className="flex items-center gap-3 border-b border-zinc-200 p-4"><span className="grid size-8 shrink-0 place-items-center rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-xs uppercase">{session?.user.firstName?.[0]}{session?.user.lastName?.[0]}</span><div className="min-w-0"><p className="truncate text-sm font-medium">{displayName}</p><p className="truncate text-xs text-zinc-500">{session?.user.email}</p></div></div>
+              <div className="p-2"><Link href="/account/settings" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm hover:bg-zinc-100"><Settings className="size-4" />Settings</Link><Link href="/account/security" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm hover:bg-zinc-100"><ShieldCheck className="size-4" />Account security</Link></div>
+              <div className="border-t border-zinc-200 p-2"><button type="button" disabled={isSigningOut} onClick={() => void handleSignOut()} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm text-red-600 hover:bg-zinc-100 disabled:opacity-50"><LogOut className="size-4" />Log out</button></div>
+            </div>}
           </div>
         </header>
 
